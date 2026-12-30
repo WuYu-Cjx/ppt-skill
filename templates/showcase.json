@@ -1,0 +1,202 @@
+{
+  "meta": {
+    "title": "隙光 SEAM — 黑白灰演示主题",
+    "subtitle": "在黑白之间，只留必要的形状。",
+    "description": "原创黑白灰演示主题 mono-seam 的完整白皮书：封面、目录、章节、观点、要点、数据、对比、分栏、图版、引语、表格、流程与收尾。",
+    "footer": "SEAM / 隙光 — 原创黑白灰演示主题",
+    "author": "SEAM Theme",
+    "lang": "zh-CN"
+  },
+  "theme": "mono-seam",
+  "slides": [
+    {
+      "type": "cover",
+      "eyebrow": "MONOCHROME PRESENTATION SYSTEM / 主题白皮书",
+      "title": "隙光",
+      "latin": "STRUCTURE OVER DECORATION",
+      "subtitle": "在黑白之间，只留必要的形状。",
+      "meta": [
+        { "k": "主题", "v": "SEAM 01" },
+        { "k": "版本", "v": "2026.12" },
+        { "k": "场景", "v": "品牌 · 策略 · 年度提案" }
+      ],
+      "align": "left"
+    },
+    {
+      "type": "toc",
+      "eyebrow": "CONTENTS / 目录",
+      "title": "目录",
+      "lead": "三个章节，一条连贯的叙事；每页只留一个重点。",
+      "items": [
+        { "no": "01", "title": "看见", "desc": "黑不是空，是让光有方向的容器。", "page": "P.03" },
+        { "no": "02", "title": "秩序", "desc": "删到只剩必要，结构仍然成立。", "page": "P.08" },
+        { "no": "03", "title": "交付", "desc": "从主题选择到 HTML 或 PPTX，一次完成。", "page": "P.13" }
+      ]
+    },
+    {
+      "type": "section",
+      "no": "01",
+      "eyebrow": "CHAPTER 01 / 看见",
+      "title": "黑不是空，\n是光的容器。",
+      "body": "先确定什么必须被看见，再决定其余一切如何退后。"
+    },
+    {
+      "type": "statement",
+      "eyebrow": "立场 / THESIS",
+      "text": "高级感不是加出来的。\n它是删到只剩必要之后，\n仍然成立的东西。",
+      "support": "我们把装饰减到零，把层级做到足够清楚：让视线先落在结论上，再沿着留白，依次看见理由、证据与下一步。",
+      "note": "SEAM / 设计手记\nNO. 01"
+    },
+    {
+      "type": "points",
+      "eyebrow": "规则 / THREE RULES",
+      "title": "三条规则，让黑白不冷淡",
+      "lead": "不靠装饰制造气氛，只靠关系建立质感。",
+      "items": [
+        {
+          "no": "01",
+          "title": "对比",
+          "body": "把最强的黑白关系留给结论。\n一个页面，只允许一个绝对主角。"
+        },
+        {
+          "no": "02",
+          "title": "留白",
+          "body": "空白不是剩余空间，是阅读的呼吸。\n元素越少，剩下的每个细节越要准确。"
+        },
+        {
+          "no": "03",
+          "title": "节奏",
+          "body": "大字与小字、黑场与白场交替出现。\n让注意力有起伏，而不是一直高声。"
+        }
+      ]
+    },
+    {
+      "type": "metrics",
+      "eyebrow": "证据 / EVIDENCE",
+      "title": "克制，不等于少给信息",
+      "metrics": [
+        { "value": "92%", "label": "信息在 3 秒内被定位", "note": "结论先行，标签靠左" },
+        { "value": "41%", "label": "平均阅读路径更短", "note": "更少的并列，更清楚的层级" },
+        { "value": "1×", "label": "每页只保留一个中心", "note": "主线唯一，证据围绕它" }
+      ],
+      "chart": {
+        "title": "观众先看到什么 / 目视落点占比",
+        "unit": "INDEX · 以完整叙事为 100",
+        "max": 100,
+        "value_suffix": "%",
+        "bars": [
+          { "label": "核心结论", "value": 46 },
+          { "label": "关键证据", "value": 24 },
+          { "label": "结构导航", "value": 14 },
+          { "label": "补充说明", "value": 10 },
+          { "label": "装饰元素", "value": 6 }
+        ],
+        "foot": "示意数据，仅用于说明层级分配。"
+      }
+    },
+    {
+      "type": "compare",
+      "eyebrow": "转向 / SHIFT",
+      "title": "从「装饰」到「结构」",
+      "left": {
+        "kicker": "BEFORE / 装饰思维",
+        "title": "先让它好看",
+        "points": [
+          "先选模板，再往里塞内容",
+          "用线条、色块和图标填满空白",
+          "每页都想说很多件事",
+          "换一台电脑，字体和版式就散"
+        ]
+      },
+      "right": {
+        "kicker": "AFTER / 结构思维",
+        "title": "先让它成立",
+        "points": [
+          "先写一句结论，再决定版式",
+          "用对比、留白和位置建立层级",
+          "一页只回答一个问题",
+          "系统字体与纯几何，跨端稳定"
+        ]
+      }
+    },
+    {
+      "type": "section",
+      "no": "02",
+      "eyebrow": "CHAPTER 02 / 秩序",
+      "title": "秩序，\n是看不见的设计。",
+      "body": "当每个元素都知道自己为什么在这里，页面就不需要多余的说明。"
+    },
+    {
+      "type": "split",
+      "eyebrow": "方法 / ONE PAGE, ONE JOB",
+      "title": "一张幻灯片，\n只回答一个问题",
+      "body": "如果一句话说不清这一页要解决什么，就不是版式问题，而是内容还没想清楚。先把问题写在标题的位置，再选择版式。",
+      "points": [
+        "标题写结论，不写主题词",
+        "证据只保留支撑结论的部分",
+        "行动建议放在最后一行"
+      ]
+    },
+    {
+      "type": "image",
+      "eyebrow": "图版 / PLATE",
+      "image": {
+        "src": "assets/plate-light.jpg",
+        "alt": "一道斜向的光折过灰色平面，从左下暗部过渡到右上受光面",
+        "ratio": "3:2",
+        "focus": "center",
+        "caption": "图版 01 — 照片只做三件事：裁成 3:2、转灰阶、装进 1px 细框。"
+      }
+    },
+    {
+      "type": "quote",
+      "quote": "高级感不是加出来的，\n是删到只剩必要之后，\n仍然成立。",
+      "source": "SEAM 主题手记 / 2026"
+    },
+    {
+      "type": "table",
+      "eyebrow": "选择 / LAYOUT INDEX",
+      "title": "版式，按内容选",
+      "headers": ["页面类型", "什么时候用", "关键约束"],
+      "widths": [0.2, 0.36, 0.44],
+      "rows": [
+        ["封面 Cover", "第一次建立气质与主题", "标题尽量不超过 4 个字宽；文字左对齐，留白优先"],
+        ["观点 Statement", "需要一个立场被记住", "最多三行；每行不超过 15 个字宽；删掉所有旁枝"],
+        ["要点 Points", "二到四条并列主张", "三列时列高错落；每条正文不超过四行"],
+        ["对比 Compare", "两种思路必须二选一", "左右各不超过四条；右栏用细线框收住"],
+        ["收尾 Closing", "留下一句可被复述的话", "与封面同构；全篇收束，结尾要短"]
+      ],
+      "note": "完整版式共 13 种；HTML 与 PPTX 共享同一份 deck.json。"
+    },
+    {
+      "type": "section",
+      "no": "03",
+      "eyebrow": "CHAPTER 03 / 交付",
+      "title": "从主题，\n到一份文件。",
+      "body": "一个技能，两条输出链路：两端都用共享元素补间翻页，PPTX 另保留可编辑与原生平滑。"
+    },
+    {
+      "type": "timeline",
+      "eyebrow": "流程 / FOUR STEPS",
+      "title": "一次交付，四步到位",
+      "steps": [
+        { "no": "01", "title": "先问格式", "body": "先问清：HTML 还是 PPTX？\n不替用户猜。" },
+        { "no": "02", "title": "选定主题", "body": "加载 mono-seam 主题包，\n只用系统字体与既定版式。" },
+        { "no": "03", "title": "填入结构", "body": "用 13 种版式组织内容，\n每页只保留一个中心。" },
+        { "no": "04", "title": "构建校验", "body": "生成后检查文字、对比度、\n动画与体积。" }
+      ]
+    },
+    {
+      "type": "closing",
+      "eyebrow": "SEAM / 隙光",
+      "title": "把复杂，\n留给结构。",
+      "latin": "QUESTIONS & DISCUSSION",
+      "subtitle": "把重点，留给读者。",
+      "meta": [
+        { "k": "主题", "v": "mono-seam 1.3" },
+        { "k": "输出", "v": "HTML · PPTX" },
+        { "k": "原则", "v": "原创 · 无外部素材" }
+      ]
+    }
+  ]
+}

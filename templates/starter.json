@@ -1,0 +1,128 @@
+{
+  "meta": {
+    "title": "在此输入主题",
+    "subtitle": "用一句话说明这份演示要解决什么问题。",
+    "description": "mono-seam 起始模板：复制此文件，替换文字与数据，再按需要对版式增删。",
+    "footer": "SEAM / 隙光 — 起始模板",
+    "author": "你的名字",
+    "lang": "zh-CN"
+  },
+  "theme": "mono-seam",
+  "slides": [
+    {
+      "type": "cover",
+      "align": "center",
+      "eyebrow": "YOUR DECK / 主题演示",
+      "title": "在此输入主题",
+      "latin": "STRUCTURE OVER DECORATION",
+      "subtitle": "用一句完整的话，说明这份演示要解决什么问题。",
+      "meta": [
+        { "k": "汇报人", "v": "你的名字" },
+        { "k": "日期", "v": "2026.12" },
+        { "k": "场合", "v": "内部提案" }
+      ]
+    },
+    {
+      "type": "toc",
+      "eyebrow": "CONTENTS / 目录",
+      "title": "目录",
+      "lead": "删除不需要的章节，只保留推动结论的部分。",
+      "items": [
+        { "no": "01", "title": "背景", "desc": "为什么是现在，而不是更早或更晚。", "page": "P.03" },
+        { "no": "02", "title": "判断", "desc": "一句话说清你要别人记住什么。", "page": "P.04" },
+        { "no": "03", "title": "方案", "desc": "用并列要点与证据支撑判断。", "page": "P.05" },
+        { "no": "04", "title": "计划", "desc": "下一步由谁、在什么时候完成。", "page": "P.08" }
+      ]
+    },
+    {
+      "type": "section",
+      "no": "01",
+      "eyebrow": "CHAPTER 01 / 背景",
+      "title": "先交代\n为什么是现在。",
+      "body": "补充一句上下文，让读者知道讨论的起点。"
+    },
+    {
+      "type": "statement",
+      "eyebrow": "核心判断 / THESIS",
+      "text": "把最重要的一句话，\n放在最安静的位置。",
+      "support": "用两行以内的说明交代依据。如果一句话说不清，就再删一次。",
+      "note": "替换为你的\n核心结论"
+    },
+    {
+      "type": "points",
+      "eyebrow": "方案 / FOUR POINTS",
+      "title": "四个要点，并列展开",
+      "items": [
+        { "no": "01", "title": "对齐", "body": "先确认讨论的是同一个问题。\n问题一致，方案才有意义。" },
+        { "no": "02", "title": "聚焦", "body": "把资源压在最能改变结果的一步。\n次要的事，明确地不做。" },
+        { "no": "03", "title": "复用", "body": "把一次性成果变成可复用的结构。\n下次只需替换内容。" },
+        { "no": "04", "title": "验证", "body": "用可观察的结果检验判断。\n没有验证，就没有真正的完成。" }
+      ]
+    },
+    {
+      "type": "metrics",
+      "eyebrow": "证据 / EVIDENCE",
+      "title": "用数字说明结果",
+      "metrics": [
+        { "value": "3×", "label": "交付速度提升", "note": "示例数据，请替换" },
+        { "value": "24%", "label": "沟通成本下降", "note": "示例数据，请替换" }
+      ],
+      "chart": {
+        "title": "指标对比 / INDEX",
+        "unit": "示例数据",
+        "max": 100,
+        "value_suffix": "%",
+        "bars": [
+          { "label": "第一项", "value": 86 },
+          { "label": "第二项", "value": 64 },
+          { "label": "第三项", "value": 48 },
+          { "label": "第四项", "value": 30 }
+        ],
+        "foot": "替换为你的真实数据，并注明口径与来源。"
+      }
+    },
+    {
+      "type": "table",
+      "eyebrow": "边界 / SCOPE",
+      "title": "一张表，讲清边界",
+      "headers": ["阶段", "动作", "产出", "负责人"],
+      "widths": [0.14, 0.3, 0.34, 0.22],
+      "rows": [
+        ["01 对齐", "确认问题、对象与成功标准", "一页纸的范围说明", "项目负责人"],
+        ["02 设计", "比较方案，确定结构与节奏", "评审通过的目录", "主设计师"],
+        ["03 制作", "填入内容，生成两种格式", "HTML 与 PPTX", "制作人"],
+        ["04 复盘", "收集反馈，记录可复用经验", "更新后的主题与模板", "全体"]
+      ],
+      "note": "删除多余的行；一页表格不超过六行、四列。"
+    },
+    {
+      "type": "quote",
+      "tone": "light",
+      "quote": "把复杂，\n留给结构。",
+      "source": "替换为你的主张 / 2026"
+    },
+    {
+      "type": "split",
+      "eyebrow": "版式 / SPLIT",
+      "title": "先给判断，\n再列依据",
+      "body": "先写一句判断，再用三条依据支撑它。文字不超过四行，列表不超过三条。",
+      "points": [
+        "标题写结论，不写主题词",
+        "正文只保留支撑结论的部分",
+        "依据是证据，不是装饰"
+      ]
+    },
+    {
+      "type": "closing",
+      "eyebrow": "THANK YOU / 谢谢",
+      "title": "谢谢。",
+      "latin": "QUESTIONS & DISCUSSION",
+      "subtitle": "把最后一句话，留给下一步行动。",
+      "meta": [
+        { "k": "联系", "v": "name@example.com" },
+        { "k": "资料", "v": "deck.json" },
+        { "k": "主题", "v": "mono-seam" }
+      ]
+    }
+  ]
+}

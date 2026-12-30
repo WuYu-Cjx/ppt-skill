@@ -1,0 +1,82 @@
+{
+  "meta": {
+    "title": "把复杂，留给结构",
+    "subtitle": "一页一个结论的六页示例。",
+    "description": "mono-seam 最小示例：封面、陈述、要点、数据、引语、收尾。",
+    "footer": "SEAM / 隙光 — 最小示例",
+    "author": "SEAM",
+    "lang": "zh-CN"
+  },
+  "theme": "mono-seam",
+  "slides": [
+    {
+      "type": "cover",
+      "align": "left",
+      "eyebrow": "MINIMAL DECK / 六页示例",
+      "title": "把复杂，\n留给结构",
+      "latin": "STRUCTURE OVER DECORATION",
+      "subtitle": "六页，把一份演示的最小骨架讲清楚。",
+      "meta": [
+        { "k": "格式", "v": "HTML / PPTX" },
+        { "k": "页数", "v": "6 页" },
+        { "k": "主题", "v": "mono-seam" }
+      ]
+    },
+    {
+      "type": "statement",
+      "eyebrow": "核心判断 / THESIS",
+      "text": "一页只回答一个问题。\n答不上来，就拆页。",
+      "support": "标题写结论，正文只留支撑结论的部分；其余删掉。",
+      "note": "最小示例 · 第 2 页"
+    },
+    {
+      "type": "points",
+      "eyebrow": "方法 / THREE RULES",
+      "title": "三条规矩，够用一整份演示",
+      "lead": "顺序不要乱：先删，再对齐，最后才谈风格。",
+      "items": [
+        { "no": "01", "title": "标题写结论", "body": "不写「项目进展」。\n写「进度慢两天，上线不变」。" },
+        { "no": "02", "title": "正文只留证据", "body": "每个数字说清口径。\n没有出处就不写。" },
+        { "no": "03", "title": "位置固定不动", "body": "所有文字共用左基线。\n读者不用每页重新找。" }
+      ]
+    },
+    {
+      "type": "metrics",
+      "eyebrow": "示例数据 / SAMPLE DATA",
+      "title": "三个数字，说明删减有效",
+      "metrics": [
+        { "value": "6", "label": "页数上限", "note": "示例数据" },
+        { "value": "3", "label": "每页最多要点", "note": "示例数据" }
+      ],
+      "chart": {
+        "title": "改稿轮次 / ROUNDS",
+        "unit": "示例数据",
+        "max": 5,
+        "value_suffix": " 轮",
+        "bars": [
+          { "label": "结构", "value": 1 },
+          { "label": "文字", "value": 2 },
+          { "label": "视觉", "value": 1 }
+        ],
+        "foot": "示例数据，请替换为你的真实口径。"
+      }
+    },
+    {
+      "type": "quote",
+      "tone": "light",
+      "quote": "把复杂，\n留给结构。",
+      "source": "SEAM 主题手记 / 2026"
+    },
+    {
+      "type": "closing",
+      "eyebrow": "THANK YOU / 谢谢",
+      "title": "从六页开始。",
+      "latin": "QUESTIONS & DISCUSSION",
+      "subtitle": "下一份演示，先用这六页搭骨架。",
+      "meta": [
+        { "k": "模板", "v": "templates/starter.json" },
+        { "k": "主题", "v": "mono-seam" }
+      ]
+    }
+  ]
+}

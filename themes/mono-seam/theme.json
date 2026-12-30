@@ -1,0 +1,185 @@
+{
+  "id": "mono-seam",
+  "name": "隙光",
+  "latin_name": "SEAM",
+  "version": "1.4.0",
+  "tagline": "在黑白之间，只留必要的形状。",
+  "description": "原创黑白灰演示主题：不设图形母题，只用字号、字重、留白与发丝线建立层级；照片只以灰阶图版出现在 image 版式，统一按比例裁切、留边与 1px 细框；系统字体、无外部素材。",
+  "canvas": {
+    "width": 1600,
+    "height": 900,
+    "aspect": "16:9",
+    "pptx_width_in": 13.3333333333,
+    "pptx_height_in": 7.5,
+    "px_to_pt": 0.6,
+    "px_to_emu": 7620
+  },
+  "colors": {
+    "ink": "#0B0B0C",
+    "ink_2": "#141416",
+    "graphite": "#232326",
+    "smoke": "#5A5A5F",
+    "mist": "#8B8B90",
+    "fog": "#D9D9DC",
+    "paper": "#F3F3F1",
+    "white": "#FFFFFF",
+    "on_dark": "#A8A8AD"
+  },
+  "color_roles": {
+    "light": {
+      "background": "paper",
+      "primary": "ink",
+      "secondary": "smoke",
+      "tertiary": "smoke",
+      "rule": "rgba(11,11,12,0.16)"
+    },
+    "dark": {
+      "background": "ink",
+      "primary": "white",
+      "secondary": "on_dark",
+      "tertiary": "mist",
+      "rule": "rgba(255,255,255,0.16)"
+    }
+  },
+  "contrast": [
+    {
+      "foreground": "ink",
+      "background": "paper",
+      "ratio": 17.71,
+      "usage": "正文 / 标题（浅色页）"
+    },
+    {
+      "foreground": "smoke",
+      "background": "paper",
+      "ratio": 6.17,
+      "usage": "次级正文（浅色页）"
+    },
+    {
+      "foreground": "white",
+      "background": "ink",
+      "ratio": 19.67,
+      "usage": "正文 / 标题（深色页）"
+    },
+    {
+      "foreground": "on_dark",
+      "background": "ink",
+      "ratio": 8.31,
+      "usage": "次级正文（深色页）"
+    },
+    {
+      "foreground": "mist",
+      "background": "ink",
+      "ratio": 5.8,
+      "usage": "辅助标签（深色页）"
+    },
+    {
+      "foreground": "paper",
+      "background": "ink",
+      "ratio": 17.71,
+      "usage": "反白文字（深色页 / 深色区块）"
+    }
+  ],
+  "typography": {
+    "sans": [
+      "Helvetica Neue",
+      "Arial",
+      "Segoe UI",
+      "Microsoft YaHei",
+      "PingFang SC",
+      "sans-serif"
+    ],
+    "mono": [
+      "SF Mono",
+      "Menlo",
+      "Consolas",
+      "Liberation Mono",
+      "monospace"
+    ],
+    "serif": [
+      "Georgia",
+      "Times New Roman",
+      "Songti SC",
+      "STSong",
+      "serif"
+    ],
+    "pptx": {
+      "latin_sans": "Arial",
+      "ea_sans": "Microsoft YaHei",
+      "latin_mono": "Consolas",
+      "ea_mono": "Microsoft YaHei",
+      "latin_serif": "Georgia",
+      "ea_serif": "STSong"
+    },
+    "scale_px": {
+      "display_xl": 188,
+      "display_lg": 132,
+      "display_md": 104,
+      "h1": 72,
+      "statement": 92,
+      "h2": 46,
+      "h3": 36,
+      "lead": 28,
+      "body": 24,
+      "small": 21,
+      "label": 17,
+      "micro": 14
+    },
+    "rules": [
+      "标题与正文只使用系统无衬线字体；衬线体只承担数字与引号，等宽体只承担索引与标签。",
+      "小字号不使用细体；浅色页小字不低于 17px（PPTX 10.2pt），正文不低于 21px（PPTX 12.6pt）。",
+      "大标题收紧字距（-0.025em 至 -0.05em），正文保持 0 至 0.01em。"
+    ]
+  },
+  "palette_note": "所有颜色均为无彩色（R=G=B）或近中性纸白（#F3F3F1）。没有品牌色、没有渐变彩色、没有第三方色值。",
+  "signature": {
+    "name": "纯版面 Typographic Only",
+    "idea": "整套演示不放任何装饰图形：重点只由字号、字重、留白与发丝线承担。需要图片时，照片只以灰阶图版出现——固定比例裁切、12px 纸面留边、1px 发丝线外框，安静地当内容，不当装饰。",
+    "appearances": []
+  },
+  "image_rules": {
+    "layout": "image",
+    "ratio": ["21:9", "16:9", "3:2", "4:3", "1:1", "4:5", "3:4", "2:3"],
+    "default_ratio": "3:2",
+    "focus": ["center", "top", "bottom", "left", "right"],
+    "crop": "按目标比例居中 / 按焦点裁切（cover），铺满画框，不留白边、不拉伸变形。",
+    "tone": "统一转灰阶并轻微提对比，原图无需手动去色；构建器在两端各自完成。",
+    "frame": "12px 纸面（页面底色）留边 + 1px 发丝线外框；无圆角、无阴影、无彩色描边。",
+    "placement": "固定左下基线 (104, 140)，高 592px，宽 = 592 × 比例；图注位于 (104, 752)，宽 1392px。",
+    "limits": "每页仅 1 张；单张 ≤600KB、短边 ≥600px、总量 ≤4MB；alt 必填 ≤60、caption ≤56；本地文件，不支持 URL。"
+  },
+  "motion": {
+    "model": "正常翻页 + 共享元素补间：页面不做镜头推拉、不做缩放、不做逐项入场动画。相邻两页里角色相同的对象从旧位置滑到新位置，其余对象原地淡入淡出。",
+    "shared_roles": "角色名在两端一致：HTML 用 data-k，PPTX 用 !! 形状名（Eyebrow、Page_Title、Hero_Title、Hero_Latin、Hero_Subtitle、Meta、Folio_Rule、Folio_Left、Folio_Right、Section_No、Points_Lead、TOC_Lead 等）。",
+    "html": "正常翻页：新旧页叠放，背景淡变；带同名 data-k 的元素用 translate 从上一页的位置滑到新位置并淡入，旧页元素在原地淡出，无共享角色的元素在旧页退场后淡入。",
+    "pptx": "原生“平滑 / Morph”换页（byObject）：相邻页同名的 !! 形状自动补间位置、尺寸与颜色；其余形状原地淡入淡出，旧版 PowerPoint / WPS 回退为淡入。",
+    "html_duration_ms": 640,
+    "pptx_duration_ms": 700,
+    "reduced_motion": "HTML 在 prefers-reduced-motion、?motion=off 或按 M 后改为直接切换（无动画）；PPTX 可在“切换 > 平滑”中关闭。"
+  },
+  "layouts": [
+    "cover",
+    "toc",
+    "section",
+    "statement",
+    "points",
+    "metrics",
+    "compare",
+    "split",
+    "image",
+    "quote",
+    "table",
+    "timeline",
+    "closing"
+  ],
+  "alignment_rules": {
+    "default": "全部左对齐，左基线 x=104px。",
+    "cover": "封面默认文字全部左对齐；align=center 时全部文字居中。两种模式都不放任何图形。",
+    "inner_pages": "内页标题、正文、列表、表格、页脚均左对齐；仅 quote 页允许居中，用于刻意停顿。",
+    "image": "图版左对齐到 x=104 基线；只用单张等比裁切的图版，不做多图墙或右对齐拼贴。",
+    "closing": "收尾与封面呼应：文字左对齐，不放图形。"
+  },
+  "source": {
+    "design_basis": "通用人机界面设计原则：清晰层级、克制的颜色语义、系统字体、可读对比度、可选动效与键盘可访问性。",
+    "assets": "图形只由发丝线、细线框、柱状条与图版外框构成，用 CSS 与 OOXML 基础形状绘制；没有图标库、字体文件或第三方模板。图片仅在 deck.json 明确声明时从本地文件嵌入：HTML 为 data URI，PPTX 为 ppt/media。"
+  }
+}

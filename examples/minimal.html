@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>把复杂，留给结构 — 隙光</title>
+<meta name="description" content="mono-seam 最小示例：封面、陈述、要点、数据、引语、收尾。">
+<meta name="generator" content="SEAM Deck Builder / mono-seam">
+<!-- 原创主题 mono-seam。单文件交付：不加载外部字体、图标、脚本，不发网络请求；图版照片（如有）以 data URI 内嵌。 -->
+<style>/* ==========================================================================
+   SEAM / 隙光 — 原创黑白灰演示主题
+   mono-seam v1.4.0
+   规范：画幅 1600 × 900；安全边距 104px；图形仅限发丝线、细线框与柱状条；
+   照片只出现在 image 图版页：固定 3:2 等比例裁切、灰阶、12px 留边 + 1px 细框。
+   翻页：正常翻页，无镜头推拉；相邻页同名元素（data-k）从旧位置滑到新位置，
+   其余元素原地淡入淡出。详见 deck.js。
+   ========================================================================== */
+
+:root {
+  --ink: #0B0B0C;
+  --ink-2: #141416;
+  --graphite: #232326;
+  --smoke: #5A5A5F;
+  --mist: #8B8B90;
+  --fog: #D9D9DC;
+  --paper: #F3F3F1;
+  --white: #FFFFFF;
+  --on-dark: #A8A8AD;
+
+  --sans: "Helvetica Neue", "Arial", "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --serif: "Georgia", "Times New Roman", "Songti SC", "STSong", serif;
+  --mono: "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+
+  --slide-w: 1600px;
+  --slide-h: 900px;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --fit: 1;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #070708;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--sans);
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--white); color: var(--ink); }
+
+button { font: inherit; }
+
+/* --------------------------------------------------------------------------
+   Viewport / stage — one page at a time, stacked in place
+   -------------------------------------------------------------------------- */
+
+.viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #070708;
+  outline: none;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  transform: translate(-50%, -50%) scale(var(--fit));
+  transform-origin: center center;
+  background: #070708;
+}
+
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Slide frame
+   -------------------------------------------------------------------------- */
+
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--slide-w);
+  height: var(--slide-h);
+  overflow: hidden;
+  color: var(--fg);
+  isolation: isolate;
+  z-index: 1;
+}
+
+.js .slide { visibility: hidden; opacity: 0; pointer-events: none; }
+.js .slide.is-active { visibility: visible; opacity: 1; pointer-events: auto; z-index: 3; }
+.js .slide.is-leaving { visibility: visible; opacity: 1; pointer-events: none; z-index: 2; }
+
+/* The backdrop is its own layer so a page change can dissolve the old
+   background into the new one without ghosting either page's text. */
+.slide-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.slide-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.slide[data-tone="light"] {
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --fg-2: var(--smoke);
+  --fg-3: var(--smoke);
+  --rule: rgba(11, 11, 12, 0.16);
+  --rule-strong: rgba(11, 11, 12, 0.72);
+  --wm: rgba(11, 11, 12, 0.065);
+  --quote-mark: #D9D9DC;
+}
+
+.slide[data-tone="dark"] {
+  --bg: var(--ink);
+  --fg: var(--white);
+  --fg-2: var(--on-dark);
+  --fg-3: var(--mist);
+  --rule: rgba(255, 255, 255, 0.16);
+  --rule-strong: rgba(255, 255, 255, 0.72);
+  --wm: #1E1E21;
+  --quote-mark: #2A2A2E;
+}
+
+.slide[data-tone="dark"] .slide-bg::after {
+  background: radial-gradient(56% 72% at 50% 48%, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0) 72%);
+}
+
+.slide[data-tone="light"] .slide-bg::after {
+  background: radial-gradient(64% 82% at 78% 12%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 64%);
+}
+
+.slide > * { z-index: 1; }
+.slide > .slide-bg { z-index: 0; }
+
+.slide p, .slide h1, .slide h2, .slide h3, .slide ol, .slide ul, .slide blockquote { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   Shared chrome
+   -------------------------------------------------------------------------- */
+
+.eyebrow {
+  position: absolute;
+  left: 104px;
+  top: 76px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 600 17px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+
+.eyebrow::before {
+  content: "";
+  flex: none;
+  width: 26px;
+  height: 2px;
+  background: var(--fg);
+}
+
+.folio-rule {
+  position: absolute;
+  left: 104px;
+  top: 818px;
+  width: 1392px;
+  height: 1px;
+  background: var(--rule);
+}
+
+.folio-left {
+  position: absolute;
+  left: 104px;
+  top: 838px;
+  width: 1080px;
+  font: 500 17px/1.2 var(--mono);
+  letter-spacing: 0.05em;
+  color: var(--fg-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.folio-right {
+  position: absolute;
+  right: 104px;
+  top: 838px;
+  font: 500 17px/1.2 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+
+.h1 {
+  position: absolute;
+  left: 104px;
+  top: 122px;
+  font: 700 72px/1.08 var(--sans);
+  letter-spacing: -0.035em;
+  color: var(--fg);
+  text-wrap: balance;
+}
+
+.h1--md { font-size: 64px; }
+.h1--sm { font-size: 56px; }
+.h1--xs { font-size: 48px; }
+
+.lead {
+  position: absolute;
+  left: 1000px;
+  top: 132px;
+  width: 496px;
+  font: 400 22px/1.55 var(--sans);
+  color: var(--fg-2);
+}
+
+.label {
+  font: 600 17px/1.2 var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--fg-2);
+}
+
+/* --------------------------------------------------------------------------
+   Cover
+   -------------------------------------------------------------------------- */
+
+.cover-copy {
+  position: absolute;
+  left: 104px;
+  top: 76px;
+  bottom: 54px;
+  width: 620px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cover-copy .eyebrow { position: static; }
+
+.cover-main {
+  margin-top: auto;
+  margin-bottom: auto;
+  padding-top: 10px;
+}
+
+.cover-title {
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.94;
+  color: var(--fg);
+  white-space: pre-line;
+}
+
+.cover-title.size-xl { font-size: 188px; }
+.cover-title.size-lg { font-size: 132px; line-height: 0.98; }
+.cover-title.size-md { font-size: 104px; line-height: 1.04; letter-spacing: -0.04em; }
+.cover-title.size-sm { font-size: 82px; line-height: 1.08; letter-spacing: -0.03em; }
+.cover-title.size-xs { font-size: 68px; line-height: 1.12; letter-spacing: -0.02em; }
+
+.cover-latin {
+  margin-top: 34px;
+  font: 600 16px/1.2 var(--mono);
+  letter-spacing: 0.32em;
+  color: var(--fg-3);
+  text-transform: uppercase;
+}
+
+.cover-sub {
+  margin-top: 28px;
+  max-width: 548px;
+  font: 400 30px/1.6 var(--sans);
+  letter-spacing: 0.005em;
+  color: var(--fg-2);
+  white-space: pre-line;
+}
+
+.cover-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  max-width: 620px;
+}
+
+.cover-meta .k {
+  margin-bottom: 9px;
+  font: 600 14px/1.2 var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--fg-3);
+  text-transform: uppercase;
+}
+
+.cover-meta .v {
+  font: 500 19px/1.45 var(--sans);
+  color: var(--fg);
+}
+
+.cover--center .cover-copy {
+  left: 140px;
+  right: 140px;
+  width: auto;
+  top: 64px;
+  bottom: 50px;
+  align-items: center;
+  text-align: center;
+}
+
+.cover--center .cover-main { margin-top: auto; margin-bottom: auto; }
+
+.cover--center .cover-latin { margin-top: 26px; }
+.cover--center .cover-sub { margin-left: auto; margin-right: auto; max-width: 760px; }
+.cover--center .cover-meta {
+  width: 780px;
+  max-width: none;
+  text-align: center;
+}
+.cover--center .cover-meta .v { white-space: nowrap; }
+
+/* --------------------------------------------------------------------------
+   Table of contents
+   -------------------------------------------------------------------------- */
+
+.toc .h1 { font-size: 88px; top: 118px; letter-spacing: -0.04em; }
+
+.toc-lead {
+  position: absolute;
+  left: 700px;
+  top: 144px;
+  width: 700px;
+  font: 400 22px/1.58 var(--sans);
+  color: var(--fg-2);
+}
+
+.toc-list {
+  position: absolute;
+  left: 104px;
+  top: 268px;
+  width: 1392px;
+  height: 518px;
+  display: flex;
+  flex-direction: column;
+}
+
+.toc-item {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) 108px;
+  column-gap: 16px;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding: 8px 0;
+}
+
+.toc-item:last-child { border-bottom: 1px solid var(--rule); }
+
+.toc-no {
+  align-self: center;
+  font: italic 400 31px/1.2 var(--serif);
+  color: var(--fg-2);
+}
+
+.toc-name {
+  font: 600 40px/1.22 var(--sans);
+  letter-spacing: -0.022em;
+  color: var(--fg);
+}
+
+.toc-desc {
+  margin-top: 7px;
+  font: 400 21px/1.5 var(--sans);
+  color: var(--fg-2);
+}
+
+.toc-page {
+  align-self: center;
+  text-align: right;
+  font: 500 17px/1.2 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--fg-2);
+}
+
+.toc--dense .toc-name { font-size: 34px; }
+.toc--dense .toc-desc { font-size: 19px; margin-top: 4px; }
+.toc--dense .toc-no { font-size: 27px; }
+
+/* --------------------------------------------------------------------------
+   Section divider
+   -------------------------------------------------------------------------- */
+
+.big-no {
+  position: absolute;
+  left: 92px;
+  top: 128px;
+  font: italic 400 300px/1 var(--serif);
+  letter-spacing: -0.045em;
+  color: var(--wm);
+  white-space: nowrap;
+}
+
+.section .h1 {
+  top: 424px;
+  max-width: 1300px;
+  font-size: 88px;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+}
+
+.section .h1--md { font-size: 76px; }
+.section .h1--sm { font-size: 64px; top: 446px; }
+
+.section-body {
+  position: absolute;
+  left: 104px;
+  top: 644px;
+  width: 760px;
+  font: 400 27px/1.65 var(--sans);
+  color: var(--fg-2);
+  white-space: pre-line;
+}
+
+/* --------------------------------------------------------------------------
+   Statement
+   -------------------------------------------------------------------------- */
+
+.statement-text {
+  position: absolute;
+  left: 100px;
+  top: 192px;
+  width: 1350px;
+  font: 600 92px/1.3 var(--sans);
+  letter-spacing: -0.04em;
+  color: var(--fg);
+  white-space: pre-line;
+}
+
+.statement-text.size-md { font-size: 78px; line-height: 1.32; }
+.statement-text.size-sm { font-size: 66px; line-height: 1.36; letter-spacing: -0.03em; }
+
+.statement-support {
+  position: absolute;
+  left: 104px;
+  top: 612px;
+  width: 800px;
+  font: 400 27px/1.66 var(--sans);
+  color: var(--fg-2);
+  white-space: pre-line;
+}
+
+.statement-support::before {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin-bottom: 26px;
+  background: var(--fg);
+}
+
+.statement-note {
+  position: absolute;
+  right: 104px;
+  top: 640px;
+  width: 360px;
+  text-align: right;
+  font: 500 17px/1.55 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--fg-3);
+  white-space: pre-line;
+}
+
+/* --------------------------------------------------------------------------
+   Points — staggered columns
+   -------------------------------------------------------------------------- */
+
+.points .h1 { max-width: 860px; }
+.points.no-lead .h1 { max-width: 1280px; }
+
+.points-grid {
+  position: absolute;
+  left: 104px;
+  top: 336px;
+  width: 1392px;
+  height: 452px;
+  display: grid;
+  column-gap: 24px;
+  align-items: start;
+}
+
+.points-grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.points-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.points-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.point { position: relative; padding-top: 20px; }
+.point::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--fg);
+  opacity: 0.88;
+}
+
+.point.offset-1 { margin-top: 36px; }
+.point.offset-2 { margin-top: 72px; }
+.point.offset-3 { margin-top: 108px; }
+
+.point-no {
+  display: block;
+  font: 600 17px/1 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--fg-2);
+}
+
+.point-title {
+  margin-top: 20px;
+  font: 600 36px/1.26 var(--sans);
+  letter-spacing: -0.022em;
+  color: var(--fg);
+}
+
+.point-body {
+  margin-top: 16px;
+  font: 400 23px/1.66 var(--sans);
+  color: var(--fg-2);
+  white-space: pre-line;
+}
+
+.cols-2 .point-title { font-size: 42px; }
+.cols-2 .point-body { font-size: 25px; }
+.cols-4 .point-title { font-size: 31px; }
+.cols-4 .point-body { font-size: 21px; line-height: 1.62; }
+.points-grid.cols-4 { top: 316px; }
+.cols-4 .point.offset-1 { margin-top: 20px; }
+.cols-4 .point.offset-2 { margin-top: 40px; }
+.cols-4 .point.offset-3 { margin-top: 60px; }
+.points-grid.cols-2 { top: 352px; }
+
+/* --------------------------------------------------------------------------
+   Metrics
+   -------------------------------------------------------------------------- */
+
+.metrics .h1 { max-width: 1080px; }
+
+.metric-col {
+  position: absolute;
+  left: 104px;
+  top: 280px;
+  width: 492px;
+  height: 520px;
+  display: flex;
+  flex-direction: column;
+}
+
+.metric {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 1px solid var(--rule);
+  padding: 0;
+}
+
+.metric:first-child {
+  flex: 1.27 1 0;
+  border-top-color: var(--fg-3);
+}
+
+.metric-value {
+  font: 400 86px/1 var(--serif);
+  letter-spacing: -0.035em;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.metric:first-child .metric-value { font-size: 128px; }
+
+.metric-label {
+  margin-top: 10px;
+  font: 600 21px/1.35 var(--sans);
+  color: var(--fg);
+}
+
+.metric-note {
+  margin-top: 4px;
+  font: 400 18px/1.4 var(--sans);
+  color: var(--fg-3);
+}
+
+.chart {
+  position: absolute;
+  left: 670px;
+  top: 286px;
+  width: 826px;
+  height: 506px;
+}
+
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.chart-title {
+  font: 600 17px/1.2 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--fg-2);
+}
+
+.chart-unit {
+  font: 500 16px/1.2 var(--mono);
+  color: var(--fg-3);
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 212px minmax(0, 1fr) 92px;
+  column-gap: 20px;
+  align-items: center;
+  height: 82px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.bar-label {
+  font: 400 22px/1.35 var(--sans);
+  color: var(--fg);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bar-track {
+  position: relative;
+  height: 2px;
+  background: var(--rule);
+}
+
+.bar-fill {
+  position: absolute;
+  left: 0;
+  top: -4px;
+  height: 10px;
+  width: var(--w, 0%);
+  background: var(--fg);
+}
+
+.bar-fill--lead { background: var(--fg); }
+.bar-fill--rest { background: var(--fg-3); }
+
+.bar-value {
+  text-align: right;
+  font: 400 32px/1 var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.chart-foot {
+  margin-top: 18px;
+  font: 500 15px/1.3 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--fg-3);
+}
+
+/* --------------------------------------------------------------------------
+   Compare
+   -------------------------------------------------------------------------- */
+
+.compare .h1 { max-width: 660px; font-size: 64px; }
+
+.compare-left {
+  position: absolute;
+  left: 104px;
+  top: 304px;
+  width: 620px;
+}
+
+.compare-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 600 17px/1.2 var(--mono);
+  letter-spacing: 0.14em;
+  color: var(--fg-2);
+  text-transform: uppercase;
+}
+
+.compare-title {
+  margin-top: 16px;
+  font: 600 46px/1.22 var(--sans);
+  letter-spacing: -0.025em;
+  color: var(--fg);
+}
+
+.point-list {
+  list-style: none;
+  margin: 34px 0 0;
+  padding: 0;
+}
+
+.point-list li {
+  position: relative;
+  margin-bottom: 20px;
+  padding-left: 28px;
+  font: 400 24px/1.55 var(--sans);
+  color: var(--fg);
+  white-space: pre-line;
+}
+
+.point-list li:last-child { margin-bottom: 0; }
+
+.point-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16px;
+  width: 12px;
+  height: 1.5px;
+  background: var(--fg-2);
+}
+
+.compare-panel {
+  position: absolute;
+  left: 820px;
+  top: 222px;
+  width: 676px;
+  height: 572px;
+  padding: 48px 54px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+}
+
+.compare-panel .point-list { margin-top: 30px; }
+.compare-panel .point-list li { font-size: 22px; margin-bottom: 16px; }
+.compare-panel .point-list li::before { top: 15px; }
+
+/* --------------------------------------------------------------------------
+   Split — lead paragraph + list
+   -------------------------------------------------------------------------- */
+
+.split .h1 { max-width: 700px; font-size: 68px; }
+
+.split-body {
+  position: absolute;
+  left: 104px;
+  top: 304px;
+  width: 860px;
+  font: 400 26px/1.68 var(--sans);
+  color: var(--fg-2);
+  white-space: pre-line;
+}
+
+.split-list {
+  position: absolute;
+  left: 104px;
+  top: 462px;
+  width: 860px;
+  list-style: none;
+  padding: 0;
+}
+
+.split-list li {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: baseline;
+  border-top: 1px solid var(--rule);
+  padding: 17px 0 16px;
+  font: 500 23px/1.5 var(--sans);
+  color: var(--fg);
+}
+
+.split-list li:last-child { border-bottom: 1px solid var(--rule); }
+
+.split-list .idx {
+  font: 600 16px/1.9 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--fg-2);
+}
+
+/* --------------------------------------------------------------------------
+   Image plate — one photograph, cropped to a fixed ratio, greyscale,
+   mounted on a paper mat with a hairline frame
+   -------------------------------------------------------------------------- */
+
+.plate-figure {
+  position: absolute;
+  left: 104px;
+  top: 140px;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--rule);
+  background: var(--bg);
+}
+
+.plate-figure img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) contrast(1.04) brightness(0.99);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.plate-caption {
+  position: absolute;
+  left: 104px;
+  top: 752px; /* PLATE_TOP + PLATE_HEIGHT + 20; mirrors deck_core.PLATE_CAPTION_TOP */
+  width: 1392px;
+  font: 400 18px/1.55 var(--sans);
+  letter-spacing: 0.005em;
+  color: var(--fg-2);
+  white-space: pre-line;
+}
+
+/* --------------------------------------------------------------------------
+   Quote
+   -------------------------------------------------------------------------- */
+
+.quote-wrap {
+  position: absolute;
+  left: 240px;
+  top: 184px;
+  width: 1120px;
+  text-align: center;
+}
+
+.quote-mark {
+  display: block;
+  height: 108px;
+  font: italic 400 186px/0.84 var(--serif);
+  color: var(--quote-mark);
+  user-select: none;
+}
+
+.quote-text {
+  font: 600 62px/1.4 var(--sans);
+  letter-spacing: -0.025em;
+  color: var(--fg);
+  white-space: pre-line;
+}
+
+.quote-text.size-md { font-size: 54px; }
+.quote-text.size-sm { font-size: 46px; line-height: 1.44; }
+
+.quote-rule {
+  width: 56px;
+  height: 2px;
+  margin: 44px auto 24px;
+  background: var(--fg);
+}
+
+.quote-source {
+  font: 600 17px/1.5 var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--fg-2);
+  text-transform: uppercase;
+  white-space: pre-line;
+}
+
+/* --------------------------------------------------------------------------
+   Table
+   -------------------------------------------------------------------------- */
+
+.table-wrap {
+  position: absolute;
+  left: 104px;
+  top: 264px;
+  width: 1392px;
+}
+
+.trow {
+  display: grid;
+  align-items: center;
+  column-gap: 28px;
+  min-height: 82px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.trow.head {
+  min-height: 54px;
+  border-bottom: 1.5px solid var(--fg);
+}
+
+.tcell {
+  padding: 14px 0;
+  font: 400 22px/1.45 var(--sans);
+  color: var(--fg);
+  white-space: pre-line;
+}
+
+.trow.head .tcell {
+  padding: 0 0 14px;
+  font: 600 16px/1.3 var(--mono);
+  letter-spacing: 0.1em;
+  color: var(--fg-2);
+  text-transform: uppercase;
+}
+
+.trow:not(.head) .tcell:first-child { font-weight: 600; }
+
+.table-wrap.rows-6 { top: 246px; }
+.table-wrap.rows-6 .trow { min-height: 76px; }
+.table-wrap.rows-6 .tcell { font-size: 21px; padding: 10px 0; }
+
+.table-note {
+  margin-top: 20px;
+  font: 400 18px/1.55 var(--sans);
+  color: var(--fg-2);
+}
+
+/* --------------------------------------------------------------------------
+   Timeline
+   -------------------------------------------------------------------------- */
+
+.timeline .h1 { max-width: 1040px; font-size: 64px; }
+
+.tl-line {
+  position: absolute;
+  left: 104px;
+  top: 454px;
+  width: 1392px;
+  height: 1px;
+  background: var(--rule);
+}
+
+.tl-step {
+  position: absolute;
+  left: calc(104px + var(--k) * 348px);
+  top: 286px;
+  width: 310px;
+  height: 510px;
+}
+
+.tl-no {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font: italic 400 86px/1 var(--serif);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.tl-node {
+  position: absolute;
+  left: 0;
+  top: 160px;
+  width: 15px;
+  height: 15px;
+  background: var(--fg);
+  outline: 5px solid var(--bg);
+}
+
+.tl-title {
+  position: absolute;
+  left: 0;
+  top: 204px;
+  width: 300px;
+  font: 600 31px/1.28 var(--sans);
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+
+.tl-body {
+  position: absolute;
+  left: 0;
+  top: 254px;
+  width: 300px;
+  font: 400 22px/1.65 var(--sans);
+  color: var(--fg-2);
+  white-space: pre-line;
+}
+
+.tl-index {
+  position: absolute;
+  left: 0;
+  top: 96px;
+  font: 500 13px/1 var(--mono);
+  letter-spacing: 0.18em;
+  color: var(--fg-3);
+}
+
+/* --------------------------------------------------------------------------
+   Closing
+   -------------------------------------------------------------------------- */
+
+.closing .cover-sub { margin-top: 26px; }
+.closing .cover-copy { bottom: 112px; }
+
+/* --------------------------------------------------------------------------
+   Page turn — shared elements glide, everything else fades (see deck.js)
+   There are no per-element entrance animations: a page is complete as soon
+   as it arrives.
+   -------------------------------------------------------------------------- */
+
+/* --------------------------------------------------------------------------
+   HUD — auto-hides; keyboard / pointer reveals
+   -------------------------------------------------------------------------- */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  font-family: var(--mono);
+}
+
+body.hud-on .hud { opacity: 1; }
+
+body[data-tone="dark"] {
+  --hud-fg: #FFFFFF;
+  --hud-bg: rgba(11, 11, 12, 0.58);
+  --hud-line: rgba(255, 255, 255, 0.26);
+  --hud-dim: rgba(255, 255, 255, 0.68);
+}
+
+body[data-tone="light"] {
+  --hud-fg: #0B0B0C;
+  --hud-bg: rgba(243, 243, 241, 0.72);
+  --hud-line: rgba(11, 11, 12, 0.24);
+  --hud-dim: rgba(11, 11, 12, 0.66);
+}
+
+.hud-top {
+  position: fixed;
+  top: 18px;
+  right: 22px;
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.16em;
+  color: var(--hud-dim);
+  transition: color 0.32s ease;
+}
+
+.hud-bottom {
+  position: fixed;
+  left: 20px;
+  right: 18px;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  height: 44px;
+}
+
+.seg {
+  width: 14px;
+  height: 2px;
+  background: var(--hud-line);
+  transition: background 0.25s ease, height 0.25s ease;
+}
+
+.seg.on { background: var(--hud-fg); height: 4px; }
+
+.hud-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hud-line);
+  border-radius: 0;
+  background: var(--hud-bg);
+  color: var(--hud-fg);
+  cursor: pointer;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+
+body.hud-on .hud-btn { pointer-events: auto; }
+
+.hud-btn svg { width: 20px; height: 20px; display: block; }
+
+.hud-btn:hover { border-color: var(--hud-fg); }
+body[data-tone="dark"] .hud-btn:hover { background: var(--white); color: var(--ink); }
+body[data-tone="light"] .hud-btn:hover { background: var(--ink); color: var(--paper); }
+
+.hud-btn:focus-visible {
+  outline: 2px solid var(--hud-fg);
+  outline-offset: 3px;
+}
+
+.hud-btn[disabled] { opacity: 0.34; cursor: default; }
+.hud-btn[disabled]:hover { border-color: var(--hud-line); }
+body[data-tone="dark"] .hud-btn[disabled]:hover { background: var(--hud-bg); color: var(--hud-fg); }
+body[data-tone="light"] .hud-btn[disabled]:hover { background: var(--hud-bg); color: var(--hud-fg); }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body.still .hud { display: none; }
+
+/* --------------------------------------------------------------------------
+   Print — one 16:9 slide per page
+   -------------------------------------------------------------------------- */
+
+@media print {
+  @page { size: 1600px 900px; margin: 0; }
+  html, body { height: auto; overflow: visible; background: #FFFFFF; }
+  .viewport { position: static; inset: auto; overflow: visible; }
+  .stage { position: static; width: auto; height: auto; transform: none; background: none; }
+  .world { position: static; height: auto; }
+  .hud { display: none !important; }
+  .slide {
+    position: relative;
+    left: auto;
+    top: auto;
+    visibility: visible !important;
+    opacity: 1 !important;
+    break-after: page;
+    page-break-after: always;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+}
+
+/* --------------------------------------------------------------------------
+   Compact screens: keep the stage fitted; simplify HUD
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .progress { display: none; }
+  .hud-bottom { justify-content: flex-end; }
+  .hud-top { top: 14px; right: 16px; }
+}
+
+/* generated runtime additions */
+.seg.done { background: var(--hud-dim); }
+</style>
+<noscript><style>
+html,body{height:auto;overflow:auto;background:#070708}
+.viewport{position:static;overflow:visible}
+.stage{position:static;width:auto;height:auto;transform:none;background:#070708;padding:24px 0}
+.world{position:static;height:auto}
+.hud{display:none!important}
+.slide{position:relative;left:auto;top:auto;margin:0 auto 24px;visibility:visible!important;opacity:1!important}
+</style></noscript>
+</head>
+<body data-tone="dark">
+<main id="deck" class="viewport" tabindex="0" aria-roledescription="演示文稿" aria-label="把复杂，留给结构，共 6 页。使用左右方向键翻页。">
+<div class="stage" id="stage">
+<div class="world" id="world">
+<section class="slide slide--cover cover tone-dark cover--left" data-tone="dark" data-title="把复杂， 留给结构" id="s1" role="group" aria-roledescription="幻灯片" aria-label="1 / 6：把复杂， 留给结构"><div class="slide-bg" aria-hidden="true"></div><div class="cover-copy"><div class="eyebrow" data-k="Eyebrow">MINIMAL DECK / 六页示例</div><div class="cover-main"><h1 class="cover-title size-lg" data-k="Hero_Title">把复杂，<br>留给结构</h1><div class="cover-latin" data-k="Hero_Latin">STRUCTURE OVER DECORATION</div><p class="cover-sub" data-k="Hero_Subtitle">六页，把一份演示的最小骨架讲清楚。</p></div><div class="cover-meta" data-k="Meta"><div><div class="k">格式</div><div class="v">HTML / PPTX</div></div><div><div class="k">页数</div><div class="v">6 页</div></div><div><div class="k">主题</div><div class="v">mono-seam</div></div></div></div></section><section class="slide slide--statement statement tone-light" data-tone="light" data-title="一页只回答一个问题。 答不上来，就拆页。" id="s2" role="group" aria-roledescription="幻灯片" aria-label="2 / 6：一页只回答一个问题。 答不上来，就拆页。"><div class="slide-bg" aria-hidden="true"></div><div class="eyebrow" data-k="Eyebrow">核心判断 / THESIS</div><h1 class="statement-text " data-k="Statement_Text">一页只回答一个问题。<br>答不上来，就拆页。</h1><p class="statement-support" data-k="Statement_Support">标题写结论，正文只留支撑结论的部分；其余删掉。</p><div class="statement-note" data-k="Statement_Note">最小示例 · 第 2 页</div><div class="folio-rule" data-k="Folio_Rule" aria-hidden="true"></div><div class="folio-left" data-k="Folio_Left">核心判断 / THESIS</div><div class="folio-right" data-k="Folio_Right">002 / 006</div></section><section class="slide slide--points points tone-light" data-tone="light" data-title="三条规矩，够用一整份演示" id="s3" role="group" aria-roledescription="幻灯片" aria-label="3 / 6：三条规矩，够用一整份演示"><div class="slide-bg" aria-hidden="true"></div><div class="eyebrow" data-k="Eyebrow">方法 / THREE RULES</div><h1 class="h1" data-k="Page_Title">三条规矩，够用一整份演示</h1><p class="lead" data-k="Points_Lead">顺序不要乱：先删，再对齐，最后才谈风格。</p><div class="points-grid cols-3"><div class="point offset-0" data-k="Point_1"><span class="point-no">01</span><h2 class="point-title">标题写结论</h2><p class="point-body">不写「项目进展」。<br>写「进度慢两天，上线不变」。</p></div><div class="point offset-1" data-k="Point_2"><span class="point-no">02</span><h2 class="point-title">正文只留证据</h2><p class="point-body">每个数字说清口径。<br>没有出处就不写。</p></div><div class="point offset-2" data-k="Point_3"><span class="point-no">03</span><h2 class="point-title">位置固定不动</h2><p class="point-body">所有文字共用左基线。<br>读者不用每页重新找。</p></div></div><div class="folio-rule" data-k="Folio_Rule" aria-hidden="true"></div><div class="folio-left" data-k="Folio_Left">方法 / THREE RULES</div><div class="folio-right" data-k="Folio_Right">003 / 006</div></section><section class="slide slide--metrics metrics tone-dark" data-tone="dark" data-title="三个数字，说明删减有效" id="s4" role="group" aria-roledescription="幻灯片" aria-label="4 / 6：三个数字，说明删减有效"><div class="slide-bg" aria-hidden="true"></div><div class="eyebrow" data-k="Eyebrow">示例数据 / SAMPLE DATA</div><h1 class="h1" data-k="Page_Title">三个数字，说明删减有效</h1><div class="metric-col"><div class="metric" data-k="Metric_1"><div class="metric-value">6</div><div class="metric-label">页数上限</div><div class="metric-note">示例数据</div></div><div class="metric" data-k="Metric_2"><div class="metric-value">3</div><div class="metric-label">每页最多要点</div><div class="metric-note">示例数据</div></div></div><div class="chart"><div class="chart-head" data-k="Chart_Head"><span class="chart-title">改稿轮次 / ROUNDS</span><span class="chart-unit">示例数据</span></div><div class="bar-row" data-k="Bar_1"><span class="bar-label">结构</span><span class="bar-track"><span class="bar-fill bar-fill--rest" style="width:20.00%"></span></span><span class="bar-value">1轮</span></div><div class="bar-row" data-k="Bar_2"><span class="bar-label">文字</span><span class="bar-track"><span class="bar-fill bar-fill--lead" style="width:40.00%"></span></span><span class="bar-value">2轮</span></div><div class="bar-row" data-k="Bar_3"><span class="bar-label">视觉</span><span class="bar-track"><span class="bar-fill bar-fill--rest" style="width:20.00%"></span></span><span class="bar-value">1轮</span></div><div class="chart-foot" data-k="Chart_Foot">示例数据，请替换为你的真实口径。</div></div><div class="folio-rule" data-k="Folio_Rule" aria-hidden="true"></div><div class="folio-left" data-k="Folio_Left">示例数据 / SAMPLE DATA</div><div class="folio-right" data-k="Folio_Right">004 / 006</div></section><section class="slide slide--quote quote tone-light" data-tone="light" data-title="把复杂， 留给结构。" id="s5" role="group" aria-roledescription="幻灯片" aria-label="5 / 6：把复杂， 留给结构。"><div class="slide-bg" aria-hidden="true"></div><div class="quote-wrap"><span class="quote-mark" data-k="Quote_Mark" aria-hidden="true">“</span><blockquote class="quote-text" data-k="Quote_Text">把复杂，<br>留给结构。</blockquote><div class="quote-rule" data-k="Quote_Rule" aria-hidden="true"></div><div class="quote-source" data-k="Quote_Source">SEAM 主题手记 / 2026</div></div><div class="folio-rule" data-k="Folio_Rule" aria-hidden="true"></div><div class="folio-left" data-k="Folio_Left">SEAM 主题手记 / 2026</div><div class="folio-right" data-k="Folio_Right">005 / 006</div></section><section class="slide slide--closing closing tone-dark" data-tone="dark" data-title="从六页开始。" id="s6" role="group" aria-roledescription="幻灯片" aria-label="6 / 6：从六页开始。"><div class="slide-bg" aria-hidden="true"></div><div class="cover-copy"><div class="eyebrow" data-k="Eyebrow">THANK YOU / 谢谢</div><div class="cover-main"><h1 class="cover-title size-md" data-k="Hero_Title">从六页开始。</h1><div class="cover-latin" data-k="Hero_Latin">QUESTIONS &amp; DISCUSSION</div><p class="cover-sub" data-k="Hero_Subtitle">下一份演示，先用这六页搭骨架。</p></div><div class="cover-meta" data-k="Meta"><div><div class="k">模板</div><div class="v">templates/starter.json</div></div><div><div class="k">主题</div><div class="v">mono-seam</div></div></div></div><div class="folio-rule" data-k="Folio_Rule" aria-hidden="true"></div><div class="folio-left" data-k="Folio_Left">THANK YOU / 谢谢</div><div class="folio-right" data-k="Folio_Right">006 / 006</div></section>
+</div>
+</div>
+</main>
+
+<div class="hud" id="hud" aria-label="演示控制">
+<div class="hud-top">SEAM <span id="hud-count">01 / 06</span></div>
+<div class="hud-bottom">
+<div class="progress" id="hud-progress" role="progressbar" aria-label="演示进度" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1"></div>
+<button class="hud-btn" id="btn-prev" type="button" aria-label="上一页" title="上一页（←）" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+<button class="hud-btn" id="btn-next" type="button" aria-label="下一页" title="下一页（→）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
+<button class="hud-btn" id="btn-full" type="button" aria-label="进入全屏" title="进入全屏（F）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+</div>
+<div class="sr-only" id="sr-status" aria-live="polite" aria-atomic="true"></div>
+<noscript><p style="color:#fff;text-align:center;font:16px/1.6 sans-serif;padding:16px">此演示的共享元素翻页需要 JavaScript；未启用脚本时，所有页面按顺序完整显示。</p></noscript>
+<script>/* SEAM / 隙光 — one-take page transition
+   A normal page turn: elements that exist on both pages (matched by data-k,
+   the same role names the PPTX shapes use) glide from their old position to
+   the new one; everything else fades in place. No camera, no zoom, no
+   staggered entrances. No dependencies. No network. Original implementation. */
+(function () {
+  'use strict';
+
+  document.documentElement.classList.add('js');
+
+  var doc = document.documentElement;
+  var body = document.body;
+  var deck = document.getElementById('deck');
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var N = slides.length;
+  if (!N || !deck || !stage) return;
+
+  var params = new URLSearchParams(window.location.search);
+  var STILL = params.get('still') === '1' || params.get('still') === 'true';
+  var reduceQuery = params.get('motion') === 'off';
+  var reduceMedia = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+
+  var W = 1600;
+  var H = 900;
+  var DURATION = 640; // one normal page turn, in ms
+  var EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
+  var canAnimate = typeof Element !== 'undefined' && typeof Element.prototype.animate === 'function';
+
+  var index = -1;
+  var moving = false;
+  var anims = [];
+  var timer = 0;
+  var motionOn = !(reduceQuery || (reduceMedia && reduceMedia.matches));
+  var motionOverride = reduceQuery;
+  var hudTimer = 0;
+  var lastWheel = 0;
+  var wheelAcc = 0;
+  var pointerStart = null;
+
+  var announcer = document.getElementById('sr-status');
+  var hudCount = document.getElementById('hud-count');
+  var progress = document.getElementById('hud-progress');
+  var btnPrev = document.getElementById('btn-prev');
+  var btnNext = document.getElementById('btn-next');
+  var btnFull = document.getElementById('btn-full');
+  var segs = [];
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function fit() {
+    var s = Math.min(window.innerWidth / W, window.innerHeight / H);
+    stage.style.setProperty('--fit', String(Math.max(0.05, s)));
+  }
+
+  // Keep the split-page list clear of a body that runs to four lines.
+  function layoutSplits() {
+    var splits = document.querySelectorAll('.split');
+    for (var k = 0; k < splits.length; k++) {
+      var bodyEl = splits[k].querySelector('.split-body');
+      var listEl = splits[k].querySelector('.split-list');
+      if (!bodyEl || !listEl) continue;
+      var bottom = bodyEl.offsetTop + bodyEl.offsetHeight;
+      listEl.style.top = Math.max(462, Math.ceil(bottom + 24)) + 'px';
+    }
+  }
+
+  if (STILL) body.classList.add('still');
+  doc.setAttribute('data-motion', motionOn ? 'on' : 'off');
+
+  for (var si = 0; si < N; si++) {
+    var seg = document.createElement('span');
+    seg.className = 'seg';
+    seg.setAttribute('aria-hidden', 'true');
+    progress.appendChild(seg);
+    segs.push(seg);
+  }
+
+  function writeHash(i) {
+    try {
+      var next = window.location.pathname + window.location.search + '#' + (i + 1);
+      window.history.replaceState(null, '', next);
+    } catch (err) { /* file:// on restrictive browsers */ }
+  }
+
+  // Update everything that describes the current page (HUD, ARIA, hash)
+  // without touching slide visibility — slide classes are set by the caller.
+  function syncChrome(i) {
+    body.setAttribute('data-tone', slides[i].getAttribute('data-tone') || 'light');
+    if (hudCount) hudCount.textContent = pad2(i + 1) + ' / ' + pad2(N);
+    for (var j = 0; j < segs.length; j++) {
+      segs[j].className = 'seg' + (j === i ? ' on' : (j < i ? ' done' : ''));
+    }
+    if (progress) progress.setAttribute('aria-valuenow', String(i + 1));
+    if (btnPrev) btnPrev.disabled = i === 0;
+    if (btnNext) btnNext.disabled = i === N - 1;
+    if (announcer) {
+      var title = slides[i].getAttribute('data-title') || '';
+      announcer.textContent = '第 ' + (i + 1) + ' 页，共 ' + N + ' 页' + (title ? '：' + title : '');
+    }
+    writeHash(i);
+  }
+
+  function showInstant(i) {
+    index = i;
+    for (var k = 0; k < N; k++) {
+      var s = slides[k];
+      var on = k === i;
+      s.classList.toggle('is-active', on);
+      s.classList.remove('is-leaving');
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (on) s.removeAttribute('inert');
+      else s.setAttribute('inert', '');
+    }
+    syncChrome(i);
+  }
+
+  function finishMorph() {
+    if (timer) {
+      window.clearTimeout(timer);
+      timer = 0;
+    }
+    for (var i = 0; i < anims.length; i++) {
+      try { anims[i].cancel(); } catch (err) { /* already gone */ }
+    }
+    anims = [];
+    for (var k = 0; k < N; k++) {
+      if (slides[k].classList.contains('is-leaving')) slides[k].classList.remove('is-leaving');
+    }
+    moving = false;
+  }
+
+  // Page turn: the new page sits on top of the old one. Shared elements
+  // start where they were on the old page and glide to their new place;
+  // unshared elements fade; the old page fades out underneath.
+  function morph(from, to) {
+    var oldS = slides[from];
+    var newS = slides[to];
+
+    // 1. Record where each shared role sat on the page we are leaving.
+    var oldRects = {};
+    var oldEls = oldS.querySelectorAll('[data-k]');
+    for (var a = 0; a < oldEls.length; a++) {
+      var oldRole = oldEls[a].getAttribute('data-k');
+      if (!(oldRole in oldRects)) oldRects[oldRole] = oldEls[a].getBoundingClientRect();
+    }
+
+    // 2. Switch the deck to the new page.
+    index = to;
+    for (var k = 0; k < N; k++) {
+      var s = slides[k];
+      var on = k === to;
+      if (k === from) {
+        s.classList.remove('is-active');
+        s.classList.add('is-leaving');
+      } else {
+        s.classList.toggle('is-active', on);
+        s.classList.remove('is-leaving');
+      }
+      s.setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (on) s.removeAttribute('inert');
+      else s.setAttribute('inert', '');
+    }
+    syncChrome(to);
+
+    var scale = (stage.getBoundingClientRect().width / W) || 1;
+    var local = [];
+    function play(el, frames, opts) { local.push(el.animate(frames, opts)); }
+
+    // New background dissolves in over the old page first, so the new
+    // content settles onto a clean surface instead of over the old text.
+    var newBg = newS.querySelector('.slide-bg');
+    if (newBg) {
+      play(newBg, [{ opacity: 0 }, { opacity: 1 }], {
+        duration: Math.round(DURATION * 0.55), easing: 'ease-out', fill: 'both'
+      });
+    }
+
+    // New content.
+    var newEls = newS.querySelectorAll('[data-k]');
+    for (var b = 0; b < newEls.length; b++) {
+      var el = newEls[b];
+      var role = el.getAttribute('data-k');
+      var o = oldRects[role];
+      if (o) {
+        var nr = el.getBoundingClientRect();
+        var dx = (o.left - nr.left) / scale;
+        var dy = (o.top - nr.top) / scale;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) {
+          // Same place on both pages: crossfade in place.
+          play(el, [{ opacity: 0 }, { opacity: 1 }], {
+            duration: Math.round(DURATION * 0.5), delay: Math.round(DURATION * 0.2), easing: 'ease-out', fill: 'both'
+          });
+        } else {
+          // Related element: glide from its old position to its new one.
+          play(el, [
+            { transform: 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px)', opacity: 0 },
+            { transform: 'translate(0px,0px)', opacity: 1 }
+          ], { duration: DURATION, easing: EASE, fill: 'both' });
+        }
+      } else {
+        // Nothing in common: a plain fade after the old page has cleared.
+        play(el, [{ opacity: 0 }, { opacity: 1 }], {
+          duration: Math.round(DURATION * 0.5), delay: Math.round(DURATION * 0.3), easing: 'ease-out', fill: 'both'
+        });
+      }
+    }
+
+    // Old content fades in place.
+    for (var c = 0; c < oldEls.length; c++) {
+      play(oldEls[c], [{ opacity: 1 }, { opacity: 0 }], {
+        duration: Math.round(DURATION * 0.4), easing: 'ease-in', fill: 'both'
+      });
+    }
+
+    anims = local;
+    moving = true;
+    timer = window.setTimeout(finishMorph, DURATION + 30);
+  }
+
+  function goTo(rawTarget, opts) {
+    opts = opts || {};
+    var target = clamp(rawTarget, 0, N - 1);
+    if (moving) finishMorph();
+    if (STILL || !motionOn || opts.instant || !canAnimate || index < 0) {
+      showInstant(target);
+      return;
+    }
+    if (target === index) return;
+    morph(index, target);
+  }
+
+  function setMotion(on, announce) {
+    motionOn = !!on;
+    doc.setAttribute('data-motion', motionOn ? 'on' : 'off');
+    if (!motionOn && moving) finishMorph();
+    if (announce && announcer) announcer.textContent = motionOn ? '动效已开启' : '动效已关闭，将直接切换页面';
+  }
+
+  function hudShow() {
+    if (STILL) return;
+    body.classList.add('hud-on');
+    window.clearTimeout(hudTimer);
+    hudTimer = window.setTimeout(function () {
+      var hover = document.querySelector('.hud:hover');
+      var focus = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.hud') : null;
+      if (!hover && !focus) body.classList.remove('hud-on');
+    }, 2800);
+  }
+
+  function toggleFullscreen() {
+    var root = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (root.requestFullscreen) root.requestFullscreen().catch(function () {});
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen().catch(function () {});
+    }
+  }
+
+  function syncFullscreenLabel() {
+    if (!btnFull) return;
+    var on = !!document.fullscreenElement;
+    var label = on ? '退出全屏' : '进入全屏';
+    btnFull.setAttribute('aria-label', label);
+    btnFull.setAttribute('title', label);
+  }
+
+  function step(dir) { goTo(index + dir); }
+
+  // Controls
+  if (btnPrev) btnPrev.addEventListener('click', function () { step(-1); hudShow(); });
+  if (btnNext) btnNext.addEventListener('click', function () { step(1); hudShow(); });
+  if (btnFull) btnFull.addEventListener('click', function () { toggleFullscreen(); hudShow(); });
+  document.addEventListener('fullscreenchange', function () { syncFullscreenLabel(); fit(); hudShow(); });
+  syncFullscreenLabel();
+
+  // Keyboard
+  window.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var k = e.key;
+    var onButton = e.target && e.target.closest && e.target.closest('button');
+    if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Spacebar') {
+      if (k === ' ' && onButton) return;
+      e.preventDefault();
+      step(1);
+    } else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp') {
+      e.preventDefault();
+      step(-1);
+    } else if (k === 'Home') {
+      e.preventDefault();
+      goTo(0);
+    } else if (k === 'End') {
+      e.preventDefault();
+      goTo(N - 1);
+    } else if (k === 'm' || k === 'M') {
+      motionOverride = true;
+      setMotion(!motionOn, true);
+    } else if (k === 'f' || k === 'F') {
+      toggleFullscreen();
+    } else {
+      return;
+    }
+    hudShow();
+  }, true);
+
+  // Wheel / trackpad — one page per gesture, matched to the page-turn length.
+  window.addEventListener('wheel', function (e) {
+    if (STILL || e.ctrlKey) return;
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    var now = performance.now();
+    if (now - lastWheel < 620) return;
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) >= 42) {
+      e.preventDefault();
+      lastWheel = now;
+      var dir = wheelAcc > 0 ? 1 : -1;
+      wheelAcc = 0;
+      step(dir);
+      hudShow();
+    } else {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // Touch swipe
+  deck.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'touch') pointerStart = { x: e.clientX, y: e.clientY };
+  }, { passive: true });
+
+  deck.addEventListener('pointerup', function (e) {
+    if (!pointerStart || e.pointerType !== 'touch') return;
+    var dx = e.clientX - pointerStart.x;
+    var dy = e.clientY - pointerStart.y;
+    pointerStart = null;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.35) step(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  deck.addEventListener('pointercancel', function () { pointerStart = null; }, { passive: true });
+
+  // HUD reveal
+  window.addEventListener('pointermove', hudShow, { passive: true });
+  window.addEventListener('pointerdown', hudShow, { passive: true });
+  document.addEventListener('focusin', function (e) {
+    if (e.target && e.target.closest && e.target.closest('.hud')) hudShow();
+  });
+
+  // Reduced-motion changes at OS level (unless the viewer pressed M)
+  if (reduceMedia) {
+    var onMedia = function (ev) {
+      if (!motionOverride) setMotion(!ev.matches, false);
+    };
+    if (reduceMedia.addEventListener) reduceMedia.addEventListener('change', onMedia);
+    else if (reduceMedia.addListener) reduceMedia.addListener(onMedia);
+  }
+
+  // Deep links: #7, ?slide=7
+  window.addEventListener('hashchange', function () {
+    var n = parseInt((window.location.hash || '').replace('#', ''), 10);
+    if (!isNaN(n) && n >= 1 && n <= N) goTo(n - 1);
+  });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+
+  // Init
+  fit();
+  layoutSplits();
+  var qSlide = parseInt(params.get('slide') || '0', 10);
+  var hSlide = parseInt((window.location.hash || '').replace('#', ''), 10);
+  var start = clamp((qSlide || hSlide || 1) - 1, 0, N - 1);
+  showInstant(start);
+  if (!STILL) hudShow();
+})();
+</script>
+</body>
+</html>
